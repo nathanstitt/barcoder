@@ -160,7 +160,7 @@ item::find( const wxString &code ){
 			trimmer( itm.descrip );
 			itm.um = invt->GetField( "UNITMS" );
 			trimmer( itm.um );
-			itm.price = invt->GetField( "PRICE" );
+			itm.price = invt->GetField( "PRICE4" );
 			itm.price.Replace (" ","",true);
 			return itm;
 		} else {
