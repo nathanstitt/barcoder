@@ -175,7 +175,6 @@ item::initialize_cache( const wxString &dbf_loc ){
 	if ( ! invt ) {
 		invt_low_level = new xbXBase;
 		invt = new xbDbf( invt_low_level );
-
 	}
 	xbShort rc = invt->OpenDatabase( dbf_loc.c_str() );
 	if ( rc != XB_NO_ERROR) {

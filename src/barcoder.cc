@@ -54,14 +54,13 @@ IMPLEMENT_APP(barcoder);
 
 int
 barcoder::OnExit(){
-	item::shutdown_cache();
+	//	item::shutdown_cache();
 	return 0;
 }
 
 // `Main program' equivalent: the program execution "starts" here
 bool barcoder::OnInit()
 {
-
  	if ( argc > 1 ) {
  		if ( item::initialize_cache( argv[1] ) ){ 
 			labels_frame *frame = new labels_frame();
@@ -70,27 +69,10 @@ bool barcoder::OnInit()
 			return false;
 		}
  	} else {
- 		wxMessageBox("Usage: barcoder.exe <inventory dbf>", "Error", wxICON_HAND | wxOK );
+ 		wxMessageBox("Usage: barcoder <inventory dbf>", "Error", wxICON_HAND | wxOK );
 		return false;
  	}
 
 
-
-// 	utils::log_control::initialize_logging( std::cout,LOG_DEBUG );
-// 	tmplsql::rdms::connection_string cs;
-// 	cs.dbname = "ezpos";
-// 	cs.host = "";
-// 	tmplsql::rdms::initialize( cs,4 );
-// 	tmplsql::handle sql;
-// 	std::cout << "Connection status: " << sql.valid() << std::endl;
-//         // Create the main application window
-//         control_frame *frame = new control_frame();
-
-//         frame->Show(TRUE);
-
-	//	item boo( 2389 );
-        // success: wxApp::OnRun() will be called which will enter the main message
-        // loop and the application will run. If we returned FALSE here, the
-        // application would exit immediately.
-        return TRUE;
+        return true;
 }

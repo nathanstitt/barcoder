@@ -11,8 +11,6 @@ INCLUDES = -I../  -I@top_srcdir@/include
 
 AM_CXXFLAGS = -Wall -g $(WX_CXXFLAGS) -mwindows
 
-LDADD = \
-$(WX_LIBS) \
-/usr/local/lib/libxbase.a
+LDADD = -lwx_gtk-2.4 -lwx_gtk-2.4 /usr/lib/libxbase.a
 
 
