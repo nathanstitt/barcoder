@@ -38,35 +38,30 @@ WXDLLEXPORT_DATA(extern const wxChar*) wxEmptyString;
 class WXDLLEXPORT item_dialog : public wxDialog
 {
 public:
-    item_dialog(wxWindow *parent,
-                      const wxString& message,
-                      const wxString& caption = wxGetTextFromUserPromptStr,
-                      const wxString& value = wxEmptyString,
-                      long style = item_dialogStyle,
-                      const wxPoint& pos = wxDefaultPosition);
+	item_dialog(wxWindow *parent,
+		    const wxString& message,
+		    const wxString& caption = wxGetTextFromUserPromptStr,
+		    const wxString& value = wxEmptyString,
+		    long style = item_dialogStyle,
+		    const wxPoint& pos = wxDefaultPosition);
 
-    void SetValue(const wxString& val);
-    wxString GetValue() const { return m_value; }
+	void SetValue(const wxString& val);
+	wxString GetValue() const;
 
-#if wxUSE_VALIDATORS
-    void SetTextValidator( wxTextValidator& validator );
-    void SetTextValidator( long style = wxFILTER_NONE );
-    wxTextValidator* GetTextValidator() { return (wxTextValidator*)m_textctrl->GetValidator(); }
-#endif
-  // wxUSE_VALIDATORS
 
-    // implementation only
-    void OnOK(wxCommandEvent& event);
+
+	// implementation only
+	void OnOK(wxCommandEvent& event);
 
 protected:
-    wxTextCtrl *m_textctrl;
-    wxString    m_value;
-    long        m_dialogStyle;
+	wxTextCtrl *m_textctrl;
+	wxString    m_value;
+	long        m_dialogStyle;
 
 private:
-    DECLARE_EVENT_TABLE()
-    DECLARE_DYNAMIC_CLASS(item_dialog)
-};
+	DECLARE_EVENT_TABLE()
+		DECLARE_DYNAMIC_CLASS(item_dialog)
+		};
 
 
 #endif // __ITEM_DIALOG_H__

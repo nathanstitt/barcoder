@@ -170,8 +170,8 @@ item::find( const wxString &code ){
 			return item();
 		}
 	} else {
-		wxString msg = "Failed find item:\n";
-		msg << src << "\nCurrent have " << items.size() << " in cache.";
+		wxString msg = "Item find failed for ";
+		msg << src << "\nCurrent have " << items.size() << " items cached.";
 		wxMessageBox(msg, "Error", wxICON_HAND | wxOK );
 		return item();
 	}
@@ -201,7 +201,7 @@ item::initialize_cache( const wxString &dbf_loc ){
 	invt->AutoLockOff(); // forget about locking
 
 	if ( memory ) {
-		delete memory;
+		delete [] memory;
 	}
 	memory = new char[ invt->NoOfRecords()*16 ];
 	if ( ! memory ) {
@@ -278,7 +278,7 @@ item::shutdown_cache(){
 		delete invt_low_level;
 		invt_low_level=0;
 	}
-	delete memory;
+	delete [] memory;
 	memory = 0;
 }
 

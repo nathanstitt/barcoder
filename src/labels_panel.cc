@@ -12,8 +12,10 @@
 
 #include <stdio.h>
 #include <fcntl.h>
-
+#include <wx/spinctrl.h>
 #include <fstream>
+#include <iostream>
+
 struct text_ctrl : public wxTextCtrl {
 	text_ctrl( labels_panel *parent, long style=wxTE_PROCESS_ENTER ) : 
 		wxTextCtrl( parent ,-1,"",wxDefaultPosition,wxDefaultSize,style   ),
@@ -23,35 +25,64 @@ struct text_ctrl : public wxTextCtrl {
 	void on_key( wxKeyEvent& event ) {
 		if (  event.KeyCode()  == WXK_RETURN  ) {
 			parent_->print();
-		} else if ( event.KeyCode() != '~' ){
+		} else if ( event.KeyCode() == WXK_ESCAPE ){
+			parent_->parent_->Destroy();
+		} else {
 			event.Skip();
 		}
 	}
 
+	void on_focus( const wxFocusEvent& ){
+		SetSelection(-1,-1);
+	}
+
+	void off_focus( const wxFocusEvent& ){
+		SetSelection(0,0);
+	}
 	labels_panel *parent_;
 	DECLARE_EVENT_TABLE();
 };
 
+BEGIN_EVENT_TABLE( text_ctrl, wxTextCtrl )
+	EVT_CHAR( text_ctrl::on_key )
+	EVT_SET_FOCUS( text_ctrl::on_focus )
+	EVT_KILL_FOCUS( text_ctrl::off_focus )
+END_EVENT_TABLE()
 
-class qty_ctrl : public wxSpinButton {
+struct qty_ctrl : public wxTextCtrl {
 	qty_ctrl( labels_panel *parent ) :
-		wxSpinButton( parent,-1 ),
+		wxTextCtrl( parent,-1,"",wxDefaultPosition,wxDefaultSize,wxTE_PROCESS_ENTER, wxTextValidator( wxFILTER_NUMERIC ) ),
 		parent_(parent)
-	{ }
+	{
+
+	}
 
 	void on_key( wxKeyEvent& event ) {
 		if (  event.KeyCode()  == WXK_RETURN  ) {
 			parent_->print();
-		} else if ( event.KeyCode() != '~' ){
+		} else if ( event.KeyCode() == WXK_ESCAPE ){
+			parent_->parent_->Destroy();
+		} else {
 			event.Skip();
 		}
 	}
+	void reset(){
+		SetValue("1");
+		SetFocus();
+		SetSelection(-1,-1);
+	}
 
+	int get(){
+		long ret=1;
+		GetValue().ToLong( &ret );
+		return ret;
+	}
 	labels_panel *parent_;
+	DECLARE_EVENT_TABLE();
 };
 
-BEGIN_EVENT_TABLE( text_ctrl, wxTextCtrl )
-	EVT_CHAR( text_ctrl::on_key )
+BEGIN_EVENT_TABLE( qty_ctrl, wxTextCtrl )
+	EVT_CHAR( qty_ctrl::on_key )
 END_EVENT_TABLE()
 
 
@@ -70,18 +101,17 @@ labels_panel::labels_panel( labels_frame *parent ) :
 	wxStaticText *label = new wxStaticText(this, -1, "Qty");
 	label->SetConstraints(c);
 
-	
 	qty_ = new qty_ctrl(this);
 	c = new wxLayoutConstraints;
 	c->top.SameAs( label, wxBottom,5 );
-	c->left.SameAs( label,wxLeft, 20 );
-	c->right.PercentOf( this,wxWidth,48 );
+	c->left.SameAs( this,wxLeft, 20 );
+	c->right.PercentOf( this,wxWidth,25 );
 	c->height.AsIs();
 	qty_->SetConstraints(c);
 
 	c = new wxLayoutConstraints;
 	c->top.SameAs(this, wxTop,10 );
-	c->left.SameAs(qty_,wxLeft, 20 );
+	c->left.SameAs(qty_,wxRight, 10 );
 	c->width.AsIs();
 	c->height.AsIs();
 	label = new wxStaticText(this, -1, "Item #");
@@ -91,7 +121,7 @@ labels_panel::labels_panel( labels_frame *parent ) :
 	item_ = new text_ctrl(this,wxTE_READONLY|wxTE_PROCESS_ENTER);
 	c = new wxLayoutConstraints;
 	c->top.SameAs( label, wxBottom,5 );
-	c->left.SameAs( this,wxLeft, 20 );
+	c->left.SameAs( qty_,wxRight, 10 );
 	c->right.PercentOf( this,wxWidth,48 );
 	c->height.AsIs();
 	item_->SetConstraints(c);
@@ -159,43 +189,45 @@ labels_panel::print(){
 		}
 	}
 
-	wxString price = price_->GetValue();
-	wxString descrip = descrip_->GetValue();
-	descrip.Replace( "\"","\\\"", true );
-	wxString line1,line2;
+// 	wxString price = price_->GetValue();
+// 	wxString descrip = descrip_->GetValue();
+// 	descrip.Replace( "\"","\\\"", true );
+// 	wxString line1,line2;
 
 	
-	if ( descrip.Len() > 40 ) {
-		unsigned int break_pt=40;
-		while ( break_pt && descrip[break_pt] != ' ' ){
-			--break_pt;
-		}
+// 	if ( descrip.Len() > 40 ) {
+// 		unsigned int break_pt=40;
+// 		while ( break_pt && descrip[break_pt] != ' ' ){
+// 			--break_pt;
+// 		}
 		
-		if ( ! break_pt )
-			break_pt = 40;
+// 		if ( ! break_pt )
+// 			break_pt = 40;
 
-		line1 = descrip.Mid(0, break_pt );
-		line2 = descrip.Mid(break_pt+1, descrip.Len() );
-	}
+// 		line1 = descrip.Mid(0, break_pt );
+// 		line2 = descrip.Mid(break_pt+1, descrip.Len() );
+// 	}
+// 	for ( int count=0; ( ! prn.bad() ) && ( count < qty_->get() ) ; ++count ){
+// 		prn << "\n"
+// 		    << "OD\n"
+// 		    << "N\n"
+// 		    << "S1\n"
+// 		    << "ZB\n"
+// 		    << "Q406,24\n"
+// 		    << "q609\n"
+// 		    << "X7,7,5,600,385\n"
+// 		    << "A20,20,0,3,1,1,N,\"      AllMed 816-350-2113 allmed.net\"\n"
+// 		    << "A20,65,0,5,1,2,N,\"" << price.Prepend("$ ").Pad( ( 12 - price.Len()  ) , ' ', false ) << "\"\n";
+// 		if ( line2.empty() ){
+// 			prn << "A20,205,0,3,1,1,N,\"" << descrip << "\"\n";
+// 		} else {
+// 			prn << "A20,190,0,3,1,1,N,\"" << line1 <<  "\"\n";
+// 			prn << "A20,220,0,3,1,1,N,\"" << line2 <<  "\"\n";
+// 		}
+// 		prn << "B50,250,0,3,2,6,100,B,\"" << item_->GetValue() << "\"\n"
+// 		    << "P1\n";
+// 	}
 
-	prn << "\n"
-	    << "OD\n"
-	    << "N\n"
-	    << "S1\n"
-	    << "ZB\n"
-	    << "Q406,24\n"
-	    << "q609\n"
-	    << "X7,7,5,600,385\n"
-	    << "A20,20,0,3,1,1,N,\"      AllMed 816-350-2113 allmed.net\"\n"
-	    << "A20,65,0,5,1,2,N,\"" << price.Prepend("$ ").Pad( ( 12 - price.Len()  ) , ' ', false ) << "\"\n";
-	if ( line2.empty() ){
-		prn << "A20,205,0,3,1,1,N,\"" << descrip << "\"\n";
-	} else {
-		prn << "A20,190,0,3,1,1,N,\"" << line1 <<  "\"\n";
-		prn << "A20,220,0,3,1,1,N,\"" << line2 <<  "\"\n";
-	}
-	prn << "B50,250,0,3,2,6,100,B,\"" << item_->GetValue() << "\"\n"
-	    << "P1\n";
 	if ( prn.bad() ){
 		wxMessageBox("Failed write to printer port", "Error", wxICON_HAND | wxOK ); 
 	}
@@ -217,6 +249,8 @@ labels_panel::get_item(){
  			price_->SetValue( itm.price );
  		}
 	}
+
+	qty_->reset();
 // 	last_code_ = wxGetTextFromUser("Enter Item Number", "Item Number?", last_code_, this );
 // 	if ( ! last_code_.empty() ){
 // 		item itm = item::find( last_code_ );

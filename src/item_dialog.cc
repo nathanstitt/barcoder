@@ -78,7 +78,7 @@ item_dialog::item_dialog(wxWindow *parent,
                    m_value(value)
 {
     m_dialogStyle = style;
-    m_value = value;
+
 
     wxBeginBusyCursor();
 
@@ -88,22 +88,18 @@ item_dialog::item_dialog(wxWindow *parent,
     topsizer->Add( CreateTextSizer( message ), 0, wxALL, 10 );
 
     // 2) text ctrl
-    m_textctrl = new wxTextCtrl(this, wxID_TEXT, value,
+    m_textctrl = new wxTextCtrl(this, wxID_TEXT, "",
                                 wxDefaultPosition, wxSize(300, -1),
                                 style & ~item_dialogStyle);
 
     topsizer->Add( m_textctrl, 1, wxEXPAND | wxLEFT|wxRIGHT, 15 );
 
-#if wxUSE_VALIDATORS
-    wxTextValidator validator( wxFILTER_NONE, &m_value );
-    m_textctrl->SetValidator( validator );
-#endif
-  // wxUSE_VALIDATORS
 
-#if wxUSE_STATLINE
+
+
     // 3) static line
     topsizer->Add( new wxStaticLine( this, -1 ), 0, wxEXPAND | wxLEFT|wxRIGHT|wxTOP, 10 );
-#endif
+
 
     // 4) buttons
     topsizer->Add( CreateButtonSizer( style ), 0, wxCENTRE | wxALL, 10 );
@@ -116,48 +112,35 @@ item_dialog::item_dialog(wxWindow *parent,
 
     Centre( wxBOTH );
 
-    m_textctrl->SetFocus();
-    m_textctrl->SetSelection( 0 , m_textctrl->GetLastPosition() );
-    //    m_textctrl->SetInsertionPointEnd();
+    SetFocus();
 
+    m_textctrl->SetFocus();
+    m_textctrl->SetValue( m_value );
+    //m_textctrl->SetInsertionPointEnd();
+    m_textctrl->SetSelection( -1,-1 );
+    
     wxEndBusyCursor();
+
 }
 
 void item_dialog::OnOK(wxCommandEvent& WXUNUSED(event) )
 {
-#if wxUSE_VALIDATORS
-    if( Validate() && TransferDataFromWindow() ) 
-    {
-        EndModal( wxID_OK );
-    }
-#else
-    m_value = m_textctrl->GetValue();
+	m_value = m_textctrl->GetValue();
+	EndModal(wxID_OK);
 
-    EndModal(wxID_OK);
-#endif
-  // wxUSE_VALIDATORS
 }
 
 void item_dialog::SetValue(const wxString& val)
 {
-    m_value = val;
-
-    m_textctrl->SetValue(val);
+	m_value = val;
+        m_textctrl->SetValue(val);
+	m_textctrl->SetInsertionPointEnd();
 }
 
-#if wxUSE_VALIDATORS
-void item_dialog::SetTextValidator( long style )
-{
-    wxTextValidator validator( style, &m_value );
-    //    m_textctrl->SetValidator( validator );
+
+
+wxString
+item_dialog::GetValue() const {
+	return m_textctrl->GetValue();
 }
-
-void item_dialog::SetTextValidator( wxTextValidator& validator )
-{
-	//    m_textctrl->SetValidator( validator );
-}
-
-#endif
-  // wxUSE_VALIDATORS
-
 #endif // wxUSE_TEXTDLG

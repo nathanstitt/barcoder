@@ -13,14 +13,13 @@
 
 
 labels_frame::labels_frame() :
-	wxFrame( 0, -1, "Barcode Details", wxDefaultPosition, wxSize(450, 200) )
+	wxFrame( 0, -1, "Barcode Details", wxDefaultPosition, wxSize(450, 250) )
 {
 	this->SetIcon(wxIcon(cash_register_icon_xpm));
 	// create a menu bar
         wxMenu *menu_file = new wxMenu;
         menu_file->Append( Inv_File_Print, "&Lookup\tCtrl-L","Lookup Item");
         menu_file->Append( Inv_File_Quit, "E&xit\tAlt-X", "Exit Screen");
-
 
         // now append the freshly created menu to the menu bar...
         wxMenuBar *menu_bar = new wxMenuBar;
@@ -30,7 +29,7 @@ labels_frame::labels_frame() :
         this->SetMenuBar(menu_bar);
 
 	panel_=new labels_panel( this );
-
+	panel_->SetFocus();
 }
 
 void 
