@@ -1,12 +1,18 @@
-bin_PROGRAMS = ezinvt
+bin_PROGRAMS = barcoder
 
-ezinvt_SOURCES = \
-barcoder.cc
+barcoder_SOURCES = \
+barcoder.cc \
+item.cc \
+labels_frame.cc \
+labels_panel.cc \
+item_dialog.cc
+
 INCLUDES = -I../  -I@top_srcdir@/include 
 
 CXXFLAGS = -Wall -g $(WX_CXXFLAGS)
 
 LDADD = \
-$(WX_LIBS) 
+$(WX_LIBS) \
+-lxbase
 
 

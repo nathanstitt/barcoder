@@ -24,12 +24,10 @@
 #include "wx/menu.h"
 #include "wx/layout.h"
 #include "wx/msgdlg.h"
-
-
-#include "tmplsql/rdms.h"
+#include "labels_frame.h"
 #include "item.h"
-#include "utils/log.h"
-#include "control_frame.h"
+
+#include <iostream>
 
 // ----------------------------------------------------------------------------
 // private classes
@@ -39,13 +37,8 @@
 class barcoder : public wxApp
 {
 public:
-    // override base class virtuals
-    // ----------------------------
-
-    // this one is called on application startup and is a good place for the app
-    // initialization (doing it here and not in the ctor allows to have an error
-    // return: if OnInit() returns false, the application terminates)
-    virtual bool OnInit();
+	virtual int OnExit();
+	virtual bool OnInit();
 };
 
 
@@ -57,19 +50,33 @@ public:
 // static object for many reasons) and also declares the accessor function
 // wxGetApp() which will return the reference of the right type (i.e. MyApp and
 // not wxApp)
-IMPLEMENT_APP(barcoder)
+IMPLEMENT_APP(barcoder);
 
-        // ============================================================================
-        // implementation
-        // ============================================================================
+int
+barcoder::OnExit(){
+	item::shutdown_cache();
+	return 0;
+}
 
-        // ----------------------------------------------------------------------------
-        // the application class
-        // ----------------------------------------------------------------------------
-
-        // `Main program' equivalent: the program execution "starts" here
-        bool barcoder::OnInit()
+// `Main program' equivalent: the program execution "starts" here
+bool barcoder::OnInit()
 {
+
+	std::cout << argc << std::endl;
+ 	if ( argc > 1 ) {
+ 		if ( item::initialize_cache( argv[1] ) ){ 
+			labels_frame *frame = new labels_frame();
+			frame->Show(true);
+ 		} else {
+			return false;
+		}
+ 	} else {
+ 		wxMessageBox("Usage: barcoder.exe <inventory dbf>", "Error", wxICON_HAND | wxOK );
+		return false;
+ 	}
+
+
+
 // 	utils::log_control::initialize_logging( std::cout,LOG_DEBUG );
 // 	tmplsql::rdms::connection_string cs;
 // 	cs.dbname = "ezpos";
