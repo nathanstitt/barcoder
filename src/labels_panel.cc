@@ -209,7 +209,7 @@ labels_panel::print(){
 	}
 	wxString padded_code,code;
 	padded_code = code = item_->GetValue();
-	padded_code.Pad( ( 12 - ( code.Len() / 2 ) ),' ',false );
+	padded_code.Prepend("# ").Pad( ( 12 - ( code.Len() / 2 ) ),' ',false );
 	for ( int count=0; ( ! prn.bad() ) && ( count < qty_->get() ) ; ++count ){
 		prn << "\n"
 		    << "N\n"
@@ -218,12 +218,12 @@ labels_panel::print(){
 		    << "A20,40,0,4,1,1,N,\"" << padded_code << "\"\n"
 		    << "A20,75,0,5,1,1,N,\"" << price.Prepend("$").Pad( ( 5 - price.Len() / 2 ), ' ', false ) << "\"\n";
 		if ( line2.empty() ){
-			prn << "A15,162,0,3,1,1,N,\"" << descrip <<  "\"\n";
+			prn << "A15,155,0,3,1,1,N,\"" << descrip <<  "\"\n";
 		} else {
-			prn << "A15,150,0,3,1,1,N,\"" << line1 <<  "\"\n"
-			    << "A15,175,0,3,1,1,N,\"" << line2 <<  "\"\n";
+			prn << "A15,130,0,3,1,1,N,\"" << line1 <<  "\"\n"
+			    << "A15,155,0,3,1,1,N,\"" << line2 <<  "\"\n";
 		}
-		prn << "B15,200,0,3,3,6,40,N,\"" << code << "\"\nP1\n";
+		prn << "B15,175,0,3,3,6,60,N,\"" << code << "\"\nP1\n";
 	}
 
 	if ( prn.bad() ){
