@@ -15,8 +15,11 @@
 
 class labels_frame;
 class text_ctrl;
+class qty_ctrl;
+
 class labels_panel : public wxPanel {
 	friend class text_ctrl;
+	friend class qty_ctrl;
 public:
 	labels_panel( labels_frame *parent );
 	void get_item();
@@ -26,6 +29,7 @@ private:
 
 	labels_frame *parent_;
 	text_ctrl *item_;
+	qty_ctrl *qty_;
 	text_ctrl *descrip_;
 	text_ctrl *price_;
 	wxButton *print_btn_;

@@ -18,12 +18,9 @@ struct text_ctrl : public wxTextCtrl {
 	text_ctrl( labels_panel *parent, long style=wxTE_PROCESS_ENTER ) : 
 		wxTextCtrl( parent ,-1,"",wxDefaultPosition,wxDefaultSize,style   ),
 		parent_(parent)
-	{
-
-	}
+	{ }
 
 	void on_key( wxKeyEvent& event ) {
-
 		if (  event.KeyCode()  == WXK_RETURN  ) {
 			parent_->print();
 		} else if ( event.KeyCode() != '~' ){
@@ -35,6 +32,23 @@ struct text_ctrl : public wxTextCtrl {
 	DECLARE_EVENT_TABLE();
 };
 
+
+class qty_ctrl : public wxSpinButton {
+	qty_ctrl( labels_panel *parent ) :
+		wxSpinButton( parent,-1 ),
+		parent_(parent)
+	{ }
+
+	void on_key( wxKeyEvent& event ) {
+		if (  event.KeyCode()  == WXK_RETURN  ) {
+			parent_->print();
+		} else if ( event.KeyCode() != '~' ){
+			event.Skip();
+		}
+	}
+
+	labels_panel *parent_;
+};
 
 BEGIN_EVENT_TABLE( text_ctrl, wxTextCtrl )
 	EVT_CHAR( text_ctrl::on_key )
@@ -53,8 +67,26 @@ labels_panel::labels_panel( labels_frame *parent ) :
 	c->left.SameAs(this,wxLeft, 20 );
 	c->width.AsIs();
 	c->height.AsIs();
-	wxStaticText *label = new wxStaticText(this, -1, "Item #");
+	wxStaticText *label = new wxStaticText(this, -1, "Qty");
 	label->SetConstraints(c);
+
+	
+	qty_ = new qty_ctrl(this);
+	c = new wxLayoutConstraints;
+	c->top.SameAs( label, wxBottom,5 );
+	c->left.SameAs( label,wxLeft, 20 );
+	c->right.PercentOf( this,wxWidth,48 );
+	c->height.AsIs();
+	qty_->SetConstraints(c);
+
+	c = new wxLayoutConstraints;
+	c->top.SameAs(this, wxTop,10 );
+	c->left.SameAs(qty_,wxLeft, 20 );
+	c->width.AsIs();
+	c->height.AsIs();
+	label = new wxStaticText(this, -1, "Item #");
+	label->SetConstraints(c);
+
 
 	item_ = new text_ctrl(this,wxTE_READONLY|wxTE_PROCESS_ENTER);
 	c = new wxLayoutConstraints;
