@@ -158,8 +158,8 @@ item::find( const wxString &code ){
 			return item();
 		}
 	} else {
-		wxString msg = "Failed find item ";
-		msg << "|" << src << "| # = " << items.size();
+		wxString msg = "Failed find item:\n";
+		msg << src << "\nCurrent have " << items.size() << " in cache.";
 		wxMessageBox(msg, "Error", wxICON_HAND | wxOK );
 		return item();
 	}
@@ -197,7 +197,7 @@ item::initialize_cache( const wxString &dbf_loc ){
 		wxMessageBox("Failed to allocate enough memory to hold index\nPlease close some reboot and try again without as many programs running",
 			     "Out of Memory",
 			     wxICON_HAND | wxOK );
-		exit( 1 );
+		return false;
 	}
 
 	bool ret_code = true;
@@ -216,22 +216,19 @@ item::initialize_cache( const wxString &dbf_loc ){
 	dbf.seekg( 2274, std::ios::beg);
 	xbULong row=0;
 	unsigned long pos = 0;
-	while ( ! dbf.eof() && ret_code ){
-		
+	while ( ! dbf.eof() ){
+	
 		char *item = &memory[ pos ];
-		if ( ! item ){
-			std::cerr << "Alloc failed\n";
-			exit (1);
-		}
 		//		strncpy(item, invt->GetField( (short int) 0 ) , 15);
 		dbf.read( item, 15 );
 		strip_spaces( item );
-		items[item]=row++;
-		std::cout << "|" << item << "|" << std::endl;
+		items[item]=++row;
+		//	std::cout << "|" << item << "|" << std::endl;
 		dbf.seekg( 748, std::ios::cur );
-		if ( ! ( row%100 ) ){
+		if ( ! ( row%1000 ) ){
 			if ( ! status.Update( row ) ) {
 				ret_code = false;
+				break;
 			}
 		}
 		pos += 15;
