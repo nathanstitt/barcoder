@@ -13,6 +13,6 @@ AM_CXXFLAGS = -Wall -g $(WX_CXXFLAGS) -mwindows
 
 LDADD = \
 $(WX_LIBS) \
-/usr/local/lib/xbase.a
+/usr/local/lib/libxbase.a
 
 
