@@ -96,6 +96,18 @@ str_ret_code( xbShort err ){
 		return "Unknown";
 	};
 }
+class mydbf : public xbDbf{
+public:
+	mydbf( xbXBase *xb ) :
+		xbDbf( xb )
+	{
+	
+	}
+
+	xbUShort header_len(){
+		return HeaderLen;
+	}
+};
 
 inline void
 strip_spaces( char *item ){
@@ -119,7 +131,7 @@ struct eqstr {
 
 typedef gnu::hash_map<const char*, xbULong, gnu::hash<const char*>, eqstr> hash_t;
 static hash_t items;
-static xbDbf *invt = 0;
+static mydbf *invt = 0;
 static xbXBase *invt_low_level = 0;
 static char *memory = 0;
 
@@ -174,12 +186,12 @@ item::initialize_cache( const wxString &dbf_loc ){
 	
 	if ( ! invt ) {
 		invt_low_level = new xbXBase;
-		invt = new xbDbf( invt_low_level );
+		invt = new mydbf ( invt_low_level );
 	}
-	xbShort rc = invt->OpenDatabase( dbf_loc.c_str() );
-	if ( rc != XB_NO_ERROR) {
+	xbShort rc =  invt->OpenDatabase ( dbf_loc.c_str() );
+	if ( rc && rc != XB_NO_ERROR ) {
 		wxString msg = "Could not open file\n";
-		msg << dbf_loc << "\n Error = " << rc << " : " << str_ret_code(rc);
+		msg << dbf_loc << "\n Error = " << rc << " : " << str_ret_code( rc );
 		wxMessageBox(msg, "Error", wxICON_HAND | wxOK );
 		return false;
 	}
@@ -191,7 +203,7 @@ item::initialize_cache( const wxString &dbf_loc ){
 	if ( memory ) {
 		delete memory;
 	}
-	memory = new char[ invt->NoOfRecords()*15 ];
+	memory = new char[ invt->NoOfRecords()*16 ];
 	if ( ! memory ) {
 		wxMessageBox("Failed to allocate enough memory to hold index\nPlease close some reboot and try again without as many programs running",
 			     "Out of Memory",
@@ -212,18 +224,19 @@ item::initialize_cache( const wxString &dbf_loc ){
 		wxMessageBox(msg, "Error", wxICON_HAND | wxOK );
 		return false;
 	}
-	dbf.seekg( 2274, std::ios::beg);
+
+	dbf.seekg( invt->header_len()+1, std::ios::beg);
+	xbShort rec_len = invt->GetRecordLen();
 	xbULong row=0;
 	unsigned long pos = 0;
 	while ( ! dbf.eof() ){
 	
 		char *item = &memory[ pos ];
-		//		strncpy(item, invt->GetField( (short int) 0 ) , 15);
 		dbf.read( item, 15 );
 		strip_spaces( item );
 		items[item]=++row;
-		//	std::cout << "|" << item << "|" << std::endl;
-		dbf.seekg( 748, std::ios::cur );
+
+		dbf.seekg( rec_len-15, std::ios::cur );
 		if ( ! ( row%1000 ) ){
 			if ( ! status.Update( row ) ) {
 				ret_code = false;

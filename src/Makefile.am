@@ -5,7 +5,13 @@ barcoder.cc \
 item.cc \
 labels_frame.cc \
 labels_panel.cc \
-item_dialog.cc
+item_dialog.cc \
+hash_map.h \
+item.h \
+item_dialog.h \
+labels_frame.h \
+labels_panel.h \
+cash_register_icon.xpm
 
 INCLUDES = -I../  -I@top_srcdir@/include 
 

@@ -116,7 +116,17 @@ labels_panel::labels_panel( labels_frame *parent ) :
 
 void
 labels_panel::print(){
-	std::ofstream prn("LPT1", std::ios::out);
+	std::ofstream prn("/dev/lp0", std::ios::out);
+
+	if ( ! prn.is_open() ){ // assume we are on win32
+		prn.close();
+		prn.open("LPT1", std::ios::out);
+		if ( ! prn.is_open() ){ 
+			wxMessageBox("Failed to open printer port", "Error", wxICON_HAND | wxOK );
+			return;
+		}
+	}
+
 	wxString price = price_->GetValue();
 	wxString descrip = descrip_->GetValue();
 	descrip.Replace( "\"","\\\"", true );
@@ -135,30 +145,30 @@ labels_panel::print(){
 		line1 = descrip.Mid(0, break_pt );
 		line2 = descrip.Mid(break_pt+1, descrip.Len() );
 	}
-	if ( prn.is_open() ) {
-		prn << "\n"
-		    << "OD\n"
-		    << "N\n"
-		    << "S1\n"
-		    << "ZB\n"
-		    << "Q406,24\n"
-		    << "q609\n"
-		    << "X7,7,5,600,385\n"
-		    << "A20,20,0,3,1,1,N,\"      AllMed 816-350-2113 allmed.net\"\n"
-		    << "A20,65,0,5,1,2,N,\"" << price.Prepend("$ ").Pad( ( 12 - price.Len()  ) , ' ', false ) << "\"\n";
-		if ( line2.empty() ){
-			prn << "A20,205,0,3,1,1,N,\"" << descrip << "\"\n";
-		} else {
-			prn << "A20,190,0,3,1,1,N,\"" << line1 <<  "\"\n";
-			prn << "A20,220,0,3,1,1,N,\"" << line2 <<  "\"\n";
-		}
-		prn << "B50,250,0,3,2,6,100,B,\"" << item_->GetValue() << "\"\n"
-		    << "P1\n";
-		prn.close();
-	} else {
-		wxMessageBox("Unable to open printer!", "Print Failed!", wxICON_ERROR | wxOK, this);
-	} 
 
+	prn << "\n"
+	    << "OD\n"
+	    << "N\n"
+	    << "S1\n"
+	    << "ZB\n"
+	    << "Q406,24\n"
+	    << "q609\n"
+	    << "X7,7,5,600,385\n"
+	    << "A20,20,0,3,1,1,N,\"      AllMed 816-350-2113 allmed.net\"\n"
+	    << "A20,65,0,5,1,2,N,\"" << price.Prepend("$ ").Pad( ( 12 - price.Len()  ) , ' ', false ) << "\"\n";
+	if ( line2.empty() ){
+		prn << "A20,205,0,3,1,1,N,\"" << descrip << "\"\n";
+	} else {
+		prn << "A20,190,0,3,1,1,N,\"" << line1 <<  "\"\n";
+		prn << "A20,220,0,3,1,1,N,\"" << line2 <<  "\"\n";
+	}
+	prn << "B50,250,0,3,2,6,100,B,\"" << item_->GetValue() << "\"\n"
+	    << "P1\n";
+	if ( prn.bad() ){
+		wxMessageBox("Failed write to printer port", "Error", wxICON_HAND | wxOK ); 
+	}
+	prn.close();
+	
 	this->get_item();
 }
 
