@@ -8,8 +8,6 @@
 
 #include "labels_panel.h"
 #include "labels_frame.h"
-#include <iostream>
-#include "tmplsql/tmplsql.h"
 #include "item_dialog.h"
 
 #include <stdio.h>
@@ -118,7 +116,7 @@ labels_panel::labels_panel( labels_frame *parent ) :
 
 void
 labels_panel::print(){
-	std::ofstream prn("/dev/lp0", std::ios::out);
+	std::ofstream prn("LPT1", std::ios::out);
 	wxString price = price_->GetValue();
 	wxString descrip = descrip_->GetValue();
 	descrip.Replace( "\"","\\\"", true );

@@ -212,7 +212,6 @@ item::initialize_cache( const wxString &dbf_loc ){
 				if ( ! status.Update( row ) ) {
 					ret_code = false;
 				}
-				break;
 			}
 		} while  ( ret_code &&  XB_NO_ERROR == invt->GetNextRecord() );
 	} else {
@@ -232,6 +231,9 @@ item::shutdown_cache(){
 		invt=0;
 		delete invt_low_level;
 		invt_low_level=0;
+	}
+	for ( hash_t::iterator it = items.begin(); it != items.end(); ++it ){
+		delete ( it->first );
 	}
 }
 

@@ -9,10 +9,10 @@ item_dialog.cc
 
 INCLUDES = -I../  -I@top_srcdir@/include 
 
-CXXFLAGS = -Wall -g $(WX_CXXFLAGS)
+AM_CXXFLAGS = -Wall -g $(WX_CXXFLAGS) -mwindows
 
 LDADD = \
 $(WX_LIBS) \
--lxbase
+/usr/local/lib/xbase.a
 
 

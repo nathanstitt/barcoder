@@ -62,7 +62,6 @@ barcoder::OnExit(){
 bool barcoder::OnInit()
 {
 
-	std::cout << argc << std::endl;
  	if ( argc > 1 ) {
  		if ( item::initialize_cache( argv[1] ) ){ 
 			labels_frame *frame = new labels_frame();

@@ -13,7 +13,7 @@
 
 
 labels_frame::labels_frame() :
-	wxFrame( 0, -1, "Inventory Management", wxDefaultPosition, wxSize(450, 200) )
+	wxFrame( 0, -1, "Barcode Details", wxDefaultPosition, wxSize(450, 200) )
 {
 	this->SetIcon(wxIcon(cash_register_icon_xpm));
 	// create a menu bar

@@ -115,7 +115,7 @@ item_dialog::item_dialog(wxWindow *parent,
     topsizer->Fit( this );
 
     Centre( wxBOTH );
-    std::cout << "here" << std::endl;
+
     m_textctrl->SetFocus();
     m_textctrl->SetSelection( 0 , m_textctrl->GetLastPosition() );
     //    m_textctrl->SetInsertionPointEnd();
