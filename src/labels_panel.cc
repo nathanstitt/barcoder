@@ -189,44 +189,42 @@ labels_panel::print(){
 		}
 	}
 
-// 	wxString price = price_->GetValue();
-// 	wxString descrip = descrip_->GetValue();
-// 	descrip.Replace( "\"","\\\"", true );
-// 	wxString line1,line2;
+	wxString price = price_->GetValue();
+	wxString descrip = descrip_->GetValue();
+	descrip.Replace( "\"","\\\"", true );
+	wxString line1,line2;
 
-	
-// 	if ( descrip.Len() > 40 ) {
-// 		unsigned int break_pt=40;
-// 		while ( break_pt && descrip[break_pt] != ' ' ){
-// 			--break_pt;
-// 		}
+
+	if ( descrip.Len() > 30 ) {
+		unsigned int break_pt=30;
+		while ( break_pt && descrip[break_pt] != ' ' ){
+			--break_pt;
+		}
 		
-// 		if ( ! break_pt )
-// 			break_pt = 40;
+		if ( ! break_pt )
+			break_pt = 30;
 
-// 		line1 = descrip.Mid(0, break_pt );
-// 		line2 = descrip.Mid(break_pt+1, descrip.Len() );
-// 	}
-// 	for ( int count=0; ( ! prn.bad() ) && ( count < qty_->get() ) ; ++count ){
-// 		prn << "\n"
-// 		    << "OD\n"
-// 		    << "N\n"
-// 		    << "S1\n"
-// 		    << "ZB\n"
-// 		    << "Q406,24\n"
-// 		    << "q609\n"
-// 		    << "X7,7,5,600,385\n"
-// 		    << "A20,20,0,3,1,1,N,\"      AllMed 816-350-2113 allmed.net\"\n"
-// 		    << "A20,65,0,5,1,2,N,\"" << price.Prepend("$ ").Pad( ( 12 - price.Len()  ) , ' ', false ) << "\"\n";
-// 		if ( line2.empty() ){
-// 			prn << "A20,205,0,3,1,1,N,\"" << descrip << "\"\n";
-// 		} else {
-// 			prn << "A20,190,0,3,1,1,N,\"" << line1 <<  "\"\n";
-// 			prn << "A20,220,0,3,1,1,N,\"" << line2 <<  "\"\n";
-// 		}
-// 		prn << "B50,250,0,3,2,6,100,B,\"" << item_->GetValue() << "\"\n"
-// 		    << "P1\n";
-// 	}
+		line1 = descrip.Mid(0, break_pt );
+		line2 = descrip.Mid(break_pt+1, descrip.Len() );
+	}
+	wxString padded_code,code;
+	padded_code = code = item_->GetValue();
+	padded_code.Pad( ( 12 - ( code.Len() / 2 ) ),' ',false );
+	for ( int count=0; ( ! prn.bad() ) && ( count < qty_->get() ) ; ++count ){
+		prn << "\n"
+		    << "N\n"
+		    << "Q256,24\n"
+		    << "A15,0,0,3,1,1,N,\"Allmed 888-633-6908 allmed.net\"\n"
+		    << "A20,40,0,4,1,1,N,\"" << padded_code << "\"\n"
+		    << "A20,75,0,5,1,1,N,\"" << price.Prepend("$").Pad( ( 5 - price.Len() / 2 ), ' ', false ) << "\"\n";
+		if ( line2.empty() ){
+			prn << "A15,162,0,3,1,1,N,\"" << descrip <<  "\"\n";
+		} else {
+			prn << "A15,150,0,3,1,1,N,\"" << line1 <<  "\"\n"
+			    << "A15,175,0,3,1,1,N,\"" << line2 <<  "\"\n";
+		}
+		prn << "B15,200,0,3,3,6,40,N,\"" << code << "\"\nP1\n";
+	}
 
 	if ( prn.bad() ){
 		wxMessageBox("Failed write to printer port", "Error", wxICON_HAND | wxOK ); 
